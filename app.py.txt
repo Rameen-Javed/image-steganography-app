@@ -1,0 +1,65 @@
+import cv2
+import numpy as np
+import tkinter as tk
+from tkinter import filedialog, messagebox
+
+# ---------- FUNCTIONS ----------
+
+def hide_image():
+    cover_path = filedialog.askopenfilename(title="Select Cover Image")
+    secret_path = filedialog.askopenfilename(title="Select Secret Image")
+
+    if not cover_path or not secret_path:
+        return
+
+    cover = cv2.imread(cover_path)
+    secret = cv2.imread(secret_path)
+
+    secret = cv2.resize(secret, (cover.shape[1], cover.shape[0]))
+
+    cover_cleared = cover & 240
+    secret_shifted = secret >> 4
+
+    stego = cover_cleared | secret_shifted
+
+    save_path = filedialog.asksaveasfilename(defaultextension=".png")
+    if save_path:
+        cv2.imwrite(save_path, stego)
+        messagebox.showinfo("Success", "Image Hidden Successfully!")
+
+def recover_image():
+    stego_path = filedialog.askopenfilename(title="Select Stego Image")
+
+    if not stego_path:
+        return
+
+    stego = cv2.imread(stego_path)
+
+    hidden = stego & 15
+    hidden = hidden << 4
+
+    save_path = filedialog.asksaveasfilename(defaultextension=".png")
+    if save_path:
+        cv2.imwrite(save_path, hidden)
+        messagebox.showinfo("Success", "Image Recovered Successfully!")
+
+# ---------- UI DESIGN ----------
+
+root = tk.Tk()
+root.title("Image Steganography App")
+root.geometry("400x250")
+root.resizable(False, False)
+
+title = tk.Label(root, text="Image Steganography", font=("Arial", 16, "bold"))
+title.pack(pady=20)
+
+btn_hide = tk.Button(root, text="Hide Image", width=20, height=2, command=hide_image)
+btn_hide.pack(pady=10)
+
+btn_recover = tk.Button(root, text="Recover Image", width=20, height=2, command=recover_image)
+btn_recover.pack(pady=10)
+
+exit_btn = tk.Button(root, text="Exit", width=20, command=root.quit)
+exit_btn.pack(pady=10)
+
+root.mainloop()
